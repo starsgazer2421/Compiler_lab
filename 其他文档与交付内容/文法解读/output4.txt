@@ -1,0 +1,7 @@
+24371349
+char-case=B
+buffer=hello
+number=42,letter=Z,code=66,wrap=0
+esc=10,9,13,0,92,39
+hello
+42 Z

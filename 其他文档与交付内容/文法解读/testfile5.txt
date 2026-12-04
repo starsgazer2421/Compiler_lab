@@ -1,0 +1,29 @@
+int side_effects = 0;
+
+int touch() {
+    side_effects = side_effects + 1;
+    return 1;
+}
+
+int main() {
+    int values[2] = {2, 4};
+    char flag = 'Y';
+    printf("24371349\n");
+    if (0 && touch()) {
+        side_effects = side_effects + 1000;
+    }
+    if (1 || touch()) {
+        ;
+    }
+    if (!0 && 1 < 2 && 3 > 2 && 4 <= 4 && 5 >= 5 && 6 == 6 && 7 != 8) {
+        side_effects = side_effects + 10;
+    }
+    if (0 || touch()) {
+        side_effects = side_effects + 100;
+    }
+    if (values[0] == 2 && values[1] == 4 || 0) {
+        printf("flag=%c\n", flag);
+    }
+    printf("side-effects=%d\n", side_effects);
+    return 0;
+}

@@ -1,0 +1,11 @@
+/build/
+/output/
+/testfile.txt
+/lexer.txt
+/parser.txt
+/symbol.txt
+/error.txt
+/mips.txt
+/mips.txt.tmp
+/ir_before.txt
+/ir_after.txt

@@ -1,0 +1,44 @@
+const char LF = '\n', TAB = '\t', CR = '\r';
+const char NUL = '\0';
+const char BACKSLASH = '\\';
+const char QUOTE = '\'';
+
+char next_char(char value) {
+    char one = (char)1;
+    return value + one;
+}
+
+int main() {
+    char buffer[8] = {};
+    int number;
+    char letter, mark;
+    char wrapped = (char)255;
+    int code;
+    printf("24371349\n");
+    get_string(buffer, 8);
+    number = get_int();
+    letter = get_char();
+    mark = next_char('A');
+    wrapped = wrapped + (char)1;
+    code = (int)mark;
+    switch (mark) {
+        case 'A':
+            printf("wrong-case\n");
+            break;
+        case 'B':
+            printf("char-case=B\n");
+            break;
+        default:
+            printf("char-default\n");
+    }
+    printf("buffer=%s", buffer);
+    printf("number=%d,letter=%c,code=%d,wrap=%d\n", number, letter, code, (int)wrapped);
+    printf("esc=%d,%d,%d,%d,%d,%d\n",
+           (int)LF, (int)TAB, (int)CR, (int)NUL, (int)BACKSLASH, (int)QUOTE);
+    put_string(buffer);
+    put_int(number);
+    put_char(' ');
+    put_char(letter);
+    put_char('\n');
+    return 0;
+}

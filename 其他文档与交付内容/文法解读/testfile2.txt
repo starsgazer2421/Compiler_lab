@@ -1,0 +1,45 @@
+const int ZERO = 0;
+const int K1 = 2, K2 = -3, K3 = 4;
+int global_uninitialized;
+int gx = 1, gy = 2, gz = 3;
+
+void no_value() {
+    {
+    }
+    return;
+}
+
+int seven() {
+    return 7;
+}
+
+int calculate(int x, int y, int z) {
+    static int calls = 0;
+    static int retained_zero;
+    int result;
+    calls = calls + 1;
+    result = (x + y) * z;
+    result = result / 2;
+    result = result % 5;
+    result = +result;
+    result = -result;
+    return result + calls + retained_zero;
+}
+
+int main() {
+    int input_value, first, second;
+    int strange = +-+5;
+    printf("24371349\n");
+    input_value = get_int();
+    no_value();
+    seven();
+    first = calculate(input_value, K1, 3);
+    second = calculate(input_value, K1, 3);
+    if (input_value <= 4)
+        printf("small\n");
+    if (input_value != ZERO)
+        printf("nonzero\n");
+    printf("seven=%d,first=%d,second=%d,globals=%d,strange=%d\n",
+           seven(), first, second, global_uninitialized + gx + gy + gz, strange);
+    return 0;
+}

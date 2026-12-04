@@ -1,0 +1,4 @@
+24371349
+small
+nonzero
+seven=7,first=-3,second=-2,globals=6,strange=-5

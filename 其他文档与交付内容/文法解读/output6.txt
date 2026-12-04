@@ -1,0 +1,5 @@
+24371349
+range-ok
+logic-ok
+middle
+picked=Y,index=2

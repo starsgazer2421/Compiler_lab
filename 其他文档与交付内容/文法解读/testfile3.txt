@@ -1,0 +1,23 @@
+const int CONST_ARRAY[3] = {1, 2, 3};
+const char CONST_TEXT[4] = "abc";
+
+int sum_three(int data[]) {
+    return data[0] + data[1] + data[2];
+}
+
+int identity(int value) {
+    return value;
+}
+
+int main() {
+    int data[3] = {4, 5, 6};
+    char text[4] = "xyz";
+    int total, element;
+    printf("24371349\n");
+    total = sum_three(data);
+    element = identity(data[1]);
+    printf("const=%d,%d,%d,cstr=%s,text=%s,total=%d,element=%d\n",
+           CONST_ARRAY[0], CONST_ARRAY[1], CONST_ARRAY[2],
+           CONST_TEXT, text, total, element);
+    return 0;
+}

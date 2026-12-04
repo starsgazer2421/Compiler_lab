@@ -1,0 +1,36 @@
+int main() {
+    char palette[5] = "WXYZ";
+    char selected = '?';
+    int position;
+    printf("24371349\n");
+    position = get_int();
+
+    if (position >= 0 && position < 4 || position == 0) {
+        selected = palette[position];
+        printf("range-ok\n");
+    } else {
+        printf("range-error\n");
+    }
+
+    /* For the supplied input, short-circuiting prevents division by zero. */
+    if (position < 0 && 100 / (position - 2) > 1) {
+        printf("unreachable\n");
+    }
+
+    if (!0 && selected == 'Y') {
+        printf("logic-ok\n");
+    }
+
+    switch (selected) {
+        case 'W':
+            printf("first\n");
+            break;
+        case 'Y':
+            printf("middle\n");
+            break;
+        default:
+            printf("other\n");
+    }
+    printf("picked=%c,index=%d\n", selected, position);
+    return 0;
+}
