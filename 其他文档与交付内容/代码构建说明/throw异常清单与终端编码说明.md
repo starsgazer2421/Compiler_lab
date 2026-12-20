@@ -29,7 +29,7 @@ CMD 也可使用 `build\Compiler.exe`。编译时指定 UTF-8 不能替代终端
 - `std::invalid_argument`：调用接口的数据或 AST 结构不符合内部约定。
 - `std::logic_error`：内部分析或生成流程不符合约定，例如分析 case/default 时没有 switch 上下文。
 
-前端显式 `throw` 共 28 处。IR 模块另有 4 处显式 `throw`，其中两个 `fail()` 由多个检查点调用。表格中的行号指编译器源码中触发异常的行，即直接执行 `throw` 或调用 `fail()` 的位置。部分异常消息还会显示待编译程序的行号。
+前端显式 `throw` 共 28 处。IR 模块另有 6 处显式 `throw`，其中两个 `fail()` 由多个检查点调用。表格中的行号指编译器源码中触发异常的行，即直接执行 `throw` 或调用 `fail()` 的位置。部分异常消息还会显示待编译程序的行号。
 
 前端的异常消息以清单编号开头。L 表示 Lexer，P 表示 Parser，S 表示语义分析模块（SemanticAnalyzer 和 SymbolTable）。例如未结束的多行注释在终端显示：
 
@@ -110,7 +110,7 @@ S08、S09 从 IR 的 IR12、IR13 迁入。它们以 `std::runtime_error` 报告�
 
 `leaveScope()` 返回 void，正常时切换到父作用域；全局作用域无法退出，此时抛出内部异常且当前作用域保持不变。调用者应保证 enterScope()/leaveScope() 配对。S07 不写入 error.txt，不代表源程序出现某类评测错误。
 
-## 6. IR 生成与编译期求值
+## 6. IR 生成、编译期求值与优化
 
 `IRGenerator.cpp` 和 `ConstEvaluator.cpp` 各有一个 `[[noreturn]] fail()`。调用时抛出 `std::runtime_error`，消息格式为 `[IR编号] 第 <行号> 行：<原因>`，例如 `[IR08] 第 5 行：编译期求值的除数为零`。行号来自相关 Token 或 AST 子树，找不到有效行号时使用 0。异常会中止编译。主程序捕获后将编号、行号和原因写入标准错误，并返回退出码 1。
 
@@ -148,19 +148,28 @@ S08、S09 从 IR 的 IR12、IR13 迁入。它们以 `std::runtime_error` 报告�
 
 如果 AST 与 `SemanticInfo` 不对应，读取绑定或类型时的 `.at()` 还可能抛出标准库的 `std::out_of_range`。调用 IR 生成器前应确认前端检查通过，并传入同一次分析的 AST 和语义结果。
 
+### 6.3 ControlFlowGraph
+
+文件位于 `Code/IR/Optimizer/ControlFlowGraph.cpp`。两处均抛出 `std::logic_error`。四元式不保存源程序行号，消息用函数名和从 1 开始的四元式序号定位，末尾附标签编号。
+
+| 编号 | 函数与行号 | 触发条件 | 消息正文 |
+| --- | --- | --- | --- |
+| IR22 | `ControlFlowGraph()`，第 26 行 | 同一函数中再次定义已登记的标签 | 函数 <函数名> 的第 <序号> 条四元式重复定义标签 L<编号> |
+| IR23 | `ControlFlowGraph()`，第 48 行 | `Jump` 或 `Branch` 的目标标签在当前函数中未定义 | 函数 <函数名> 的第 <序号> 条四元式跳转到未定义标签 L<编号> |
+
 ## 7. MIPS 后端
 
 以下异常为 `std::logic_error`。后端接收 IR，M10 和 M11 在消息中标注函数名及从 1 开始的四元式序号。
 
 | 编号 | 文件、函数与行号 | 触发条件 |
 | --- | --- | --- |
-| M01 | `FrameLayout.cpp`，`allocateLocal()`，第 20 行 | 局部对象或形参槽大小无效或超出栈偏移范围 |
-| M02 | `FrameLayout.cpp`，`FrameLayout()`，第 59 行 | 临时值栈槽超出 MIPS 地址范围 |
-| M03 | `FrameLayout.cpp`，`FrameLayout()`，第 71 行 | 对齐后的栈帧或传入参数的位置超出栈偏移范围 |
-| M04 | `MipsGenerator.cpp`，`Emitter::write()`，第 43 行 | IR 模块缺少 `main` |
-| M05 | `MipsGenerator.cpp`，`writeStaticObject()`，第 108 行 | 静态对象大小或初值数量无效 |
-| M06 | `MipsGenerator.cpp`，`loadOperand()`，第 166 行 | 需要读取值的位置收到不支持的操作数 |
-| M07 | `MipsGenerator.cpp`，`loadObjectAddress()`，第 175 行 | 无法定位局部或静态对象的符号 |
-| M09 | `MipsGenerator.cpp`，`writeBinary()`，第 269 行 | 二元指令生成收到不匹配的操作码 |
-| M10 | `MipsGenerator.cpp`，`writeQuad()`，第 350 行 | 当前阶段尚未支持的四元式 |
-| M11 | `MipsGenerator.cpp`，`invalidCall()`，第 357 行 | `Arg` 未连续接在对应的 `Call` 之前，或 `Call` 的操作数与实参数量无效 |
+| M01 | `FrameLayout.cpp`，`allocateLocal()`，第 21 行 | 局部对象或形参槽大小无效或超出栈偏移范围 |
+| M02 | `FrameLayout.cpp`，`FrameLayout()`，第 73 行 | 临时值栈槽超出 MIPS 地址范围 |
+| M03 | `FrameLayout.cpp`，`FrameLayout()`，第 91 行 | 对齐后的栈帧或传入参数的位置超出栈偏移范围 |
+| M04 | `MipsGenerator.cpp`，`Emitter::write()`，第 48 行 | IR 模块缺少 `main` |
+| M05 | `MipsGenerator.cpp`，`writeStaticObject()`，第 123 行 | 静态对象大小或初值数量无效 |
+| M06 | `MipsGenerator.cpp`，`loadOperand()`，第 235 行 | 需要读取值的位置收到不支持的操作数 |
+| M07 | `MipsGenerator.cpp`，`loadObjectAddress()`，第 244 行 | 无法定位局部或静态对象的符号 |
+| M09 | `MipsGenerator.cpp`，`writeBinary()`，第 493 行 | 二元指令生成收到不匹配的操作码 |
+| M10 | `MipsGenerator.cpp`，`writeQuad()`，第 713 行 | 当前阶段尚未支持的四元式 |
+| M11 | `MipsGenerator.cpp`，`invalidCall()`，第 720 行 | `Arg` 未连续接在对应的 `Call` 之前，或 `Call` 的操作数与实参数量无效 |

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"><title>课内代码优化思路</title>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#F4F7FA" stroke="none" stroke-width="2"/>
+<text x="54" y="78" text-anchor="start" font-size="49" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">课内代码优化思路</text>
+<text x="1546" y="72" text-anchor="end" font-size="24" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#475F74">四元式 IR   /   MIPS 后端</text>
+<rect x="54" y="111" width="1492" height="82" rx="12" fill="#132C46" stroke="none" stroke-width="2"/>
+<text x="84" y="162" text-anchor="start" font-size="26" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#FFFFFF">示例循环</text>
+<text x="262" y="163" text-anchor="start" font-size="30" font-weight="400" font-family="Consolas, DejaVu Sans Mono, monospace" fill="#E5F7FF">for (i = 0; i &lt; 100; i = i + 1)  a[i] = (x + y) * (x + y);</text>
+<text x="1510" y="162" text-anchor="end" font-size="22" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#B9D5E9">x、y 在循环中不变</text>
+<rect x="54" y="221" width="480" height="620" rx="16" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="78" y="246" width="54" height="44" rx="9" fill="#1C5EAF" stroke="none" stroke-width="2"/>
+<text x="105" y="277" text-anchor="middle" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#FFFFFF">01</text>
+<text x="149" y="281" text-anchor="start" font-size="36" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">块内优化</text>
+<text x="79" y="331" text-anchor="start" font-size="26" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#1C5EAF">同一个表达式只算一次</text>
+<rect x="76" y="352" width="436" height="209" rx="12" fill="#EAF2FF" stroke="none" stroke-width="2"/>
+<rect x="119.5" y="371" width="153" height="48" rx="8" fill="#FFFFFF" stroke="#1C5EAF" stroke-width="2"/>
+<text x="196" y="403" text-anchor="middle" font-size="23" font-weight="700" font-family="Consolas, DejaVu Sans Mono, monospace" fill="#1C5EAF">x + y</text>
+<path d="M196 419 V440 H252 V455" stroke="#1C5EAF" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#1C5EAF" transform="translate(252 461) rotate(90)"/>
+<rect x="315.5" y="371" width="153" height="48" rx="8" fill="#FFFFFF" stroke="#1C5EAF" stroke-width="2"/>
+<text x="392" y="403" text-anchor="middle" font-size="23" font-weight="700" font-family="Consolas, DejaVu Sans Mono, monospace" fill="#1C5EAF">x + y</text>
+<path d="M392 419 V440 H336 V455" stroke="#1C5EAF" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#1C5EAF" transform="translate(336 461) rotate(90)"/>
+<rect x="204.0" y="461" width="180" height="48" rx="8" fill="#1C5EAF" stroke="#1C5EAF" stroke-width="2"/>
+<text x="294" y="493" text-anchor="middle" font-size="23" font-weight="700" font-family="Consolas, DejaVu Sans Mono, monospace" fill="#FFFFFF">t = x + y</text>
+<text x="294" y="545" text-anchor="middle" font-size="22" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#132C46">两处都用 t，乘积写成 t × t</text>
+<rect x="80" y="587" width="6" height="22" rx="3" fill="#1C5EAF" stroke="none" stroke-width="2"/>
+<text x="99" y="606" text-anchor="start" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">公共子表达式消除</text>
+<text x="99" y="639" text-anchor="start" font-size="21" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#475F74">块内用 DAG 共享相同的计算结果</text>
+<rect x="80" y="670" width="6" height="22" rx="3" fill="#1C5EAF" stroke="none" stroke-width="2"/>
+<text x="99" y="689" text-anchor="start" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">常量折叠与复写传播</text>
+<text x="99" y="722" text-anchor="start" font-size="21" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#475F74">提前计算常量，消除多余复制</text>
+<rect x="80" y="753" width="6" height="22" rx="3" fill="#1C5EAF" stroke="none" stroke-width="2"/>
+<text x="99" y="772" text-anchor="start" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">6 个块内寄存器</text>
+<text x="99" y="805" text-anchor="start" font-size="21" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#475F74">池满时优先替换下次使用最远的值</text>
+<rect x="560" y="221" width="480" height="620" rx="16" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="584" y="246" width="54" height="44" rx="9" fill="#00776F" stroke="none" stroke-width="2"/>
+<text x="611" y="277" text-anchor="middle" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#FFFFFF">02</text>
+<text x="655" y="281" text-anchor="start" font-size="36" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">全局优化</text>
+<text x="585" y="331" text-anchor="start" font-size="26" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#00776F">跨块分析变量，分配寄存器</text>
+<rect x="582" y="352" width="436" height="209" rx="12" fill="#E0F5F0" stroke="none" stroke-width="2"/>
+<rect x="620.0" y="371" width="164" height="48" rx="8" fill="#FFFFFF" stroke="#00776F" stroke-width="2"/>
+<text x="702" y="403" text-anchor="middle" font-size="23" font-weight="700" font-family="Consolas, DejaVu Sans Mono, monospace" fill="#00776F">i = 0</text>
+<path d="M702 419 V437 H758 V451" stroke="#00776F" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#00776F" transform="translate(758 457) rotate(90)"/>
+<rect x="816.0" y="371" width="164" height="48" rx="8" fill="#FFFFFF" stroke="#00776F" stroke-width="2"/>
+<text x="898" y="403" text-anchor="middle" font-size="23" font-weight="700" font-family="Consolas, DejaVu Sans Mono, monospace" fill="#00776F">i = i + 1</text>
+<path d="M898 419 V437 H842 V451" stroke="#00776F" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#00776F" transform="translate(842 457) rotate(90)"/>
+<rect x="709.0" y="457" width="182" height="48" rx="8" fill="#00776F" stroke="#00776F" stroke-width="2"/>
+<text x="800" y="489" text-anchor="middle" font-size="23" font-weight="700" font-family="Consolas, DejaVu Sans Mono, monospace" fill="#FFFFFF">i &lt; 100</text>
+<text x="800" y="542" text-anchor="middle" font-size="20" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#132C46">判断处要用 i，它可能来自初始化或递增</text>
+<rect x="586" y="587" width="6" height="22" rx="3" fill="#00776F" stroke="none" stroke-width="2"/>
+<text x="605" y="606" text-anchor="start" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">活跃变量分析</text>
+<text x="605" y="639" text-anchor="start" font-size="21" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#475F74">逆向分析后续可能用到的变量值</text>
+<rect x="586" y="670" width="6" height="22" rx="3" fill="#00776F" stroke="none" stroke-width="2"/>
+<text x="605" y="689" text-anchor="start" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">到达定义分析</text>
+<text x="605" y="722" text-anchor="start" font-size="21" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#475F74">正向追踪可到达当前点的定义</text>
+<rect x="586" y="753" width="6" height="22" rx="3" fill="#00776F" stroke="none" stroke-width="2"/>
+<text x="605" y="772" text-anchor="start" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">8 个全局寄存器</text>
+<text x="605" y="805" text-anchor="start" font-size="21" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#475F74">按活跃信息建冲突图，贪心分配 8 种颜色</text>
+<rect x="1066" y="221" width="480" height="620" rx="16" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<rect x="1090" y="246" width="54" height="44" rx="9" fill="#A65313" stroke="none" stroke-width="2"/>
+<text x="1117" y="277" text-anchor="middle" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#FFFFFF">03</text>
+<text x="1161" y="281" text-anchor="start" font-size="36" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">循环优化</text>
+<text x="1091" y="331" text-anchor="start" font-size="26" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#A65313">让每轮循环少做几条指令</text>
+<rect x="1088" y="352" width="436" height="209" rx="12" fill="#FFF1DE" stroke="none" stroke-width="2"/>
+<rect x="1130.0" y="367" width="352" height="48" rx="8" fill="#A65313" stroke="#A65313" stroke-width="2"/>
+<text x="1306" y="399" text-anchor="middle" font-size="23" font-weight="700" font-family="Consolas, DejaVu Sans Mono, monospace" fill="#FFFFFF">t = x + y;  v = t * t</text>
+<path d="M1306 415 V443" stroke="#A65313" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#A65313" transform="translate(1306 449) rotate(90)"/>
+<rect x="1181.5" y="449" width="249" height="48" rx="8" fill="#FFFFFF" stroke="#A65313" stroke-width="2"/>
+<text x="1306" y="481" text-anchor="middle" font-size="23" font-weight="700" font-family="Consolas, DejaVu Sans Mono, monospace" fill="#A65313">a[i] = v</text>
+<path d="M1431 475 H1482 V435 H1395 V443" stroke="#A65313" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M0 0l-11 -6v12z" fill="#A65313" transform="translate(1395 449) rotate(90)"/>
+<text x="1306" y="539" text-anchor="middle" font-size="22" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#132C46">加法和乘法各从 100 次减到 1 次</text>
+<rect x="1092" y="587" width="6" height="22" rx="3" fill="#A65313" stroke="none" stroke-width="2"/>
+<text x="1111" y="606" text-anchor="start" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">循环不变量外提</text>
+<text x="1111" y="639" text-anchor="start" font-size="21" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#475F74">将不随迭代变化的计算移到循环外</text>
+<rect x="1092" y="670" width="6" height="22" rx="3" fill="#A65313" stroke="none" stroke-width="2"/>
+<text x="1111" y="689" text-anchor="start" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">归纳变量与强度削弱</text>
+<text x="1111" y="722" text-anchor="start" font-size="21" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#475F74">指针递增步长为 int 4 字节、char 1 字节</text>
+<rect x="1092" y="753" width="6" height="22" rx="3" fill="#A65313" stroke="none" stroke-width="2"/>
+<text x="1111" y="772" text-anchor="start" font-size="24" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">短循环展开</text>
+<text x="1111" y="805" text-anchor="start" font-size="21" font-weight="400" font-family="Microsoft YaHei, sans-serif" fill="#475F74">每轮合并两次迭代，奇数次先单做一次</text>
+<text x="800" y="882" text-anchor="middle" font-size="23" font-weight="700" font-family="Microsoft YaHei, sans-serif" fill="#132C46">共 14 个可分配寄存器     ·     另留 $t0–$t2 暂存运算结果，$t3 处理大偏移寻址</text>
+<rect x="358" y="744" width="144" height="38" rx="8" fill="#EAF2FF"/><text x="430" y="771" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#1C5EAF">$t4 – $t9</text>
+<rect x="864" y="744" width="144" height="38" rx="8" fill="#E0F5F0"/><text x="936" y="771" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#00776F">$s0 – $s7</text>
+<rect x="1370" y="744" width="144" height="38" rx="8" fill="#FFF1DE"/><text x="1442" y="771" font-family="Microsoft YaHei, sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#A65313">2 倍展开</text>
+</svg>

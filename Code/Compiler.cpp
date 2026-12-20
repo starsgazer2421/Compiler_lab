@@ -26,11 +26,11 @@ constexpr char irBeforeFile[] = "ir_before.txt";
 constexpr char irAfterFile[] = "ir_after.txt";
 
 // 写完并成功关闭临时文件后，再发布正式输出。
-bool writeMips(const ir::Module& module) {
+bool writeMips(const ir::Module& module, const vector<ir::FunctionFlow>& flows) {
     ofstream output(temporaryMipsFile);
     if (!output) return false;
     try {
-        const bool written = mips::MipsGenerator::write(output, module);
+        const bool written = mips::MipsGenerator::write(output, module, flows);
         output.close();
         if (written && output && std::rename(temporaryMipsFile, mipsFile) == 0) return true;
     } catch (...) {
@@ -106,13 +106,14 @@ int runCompiler(bool enableOptimize, bool outputIR) {
     /***************************** IR 生成与优化 ****************************/
     auto module = ir::IRGenerator{}.generate(*tree, semantic.getInfo());
     optional<ir::Module> beforeOptimization;
+    vector<ir::FunctionFlow> flows; // 各函数优化后的基本块和指令信息，供 MIPS 后端使用
     if (enableOptimize) {
-        if (outputIR) beforeOptimization = module;
-        ir::IROptimizer::optimize(module);
+        if (outputIR) beforeOptimization = module; // 优化会直接修改 module，只在需要输出 IR 时保留原副本
+        flows = ir::IROptimizer::optimize(module);
     }
 
     /***************************** 目标代码与调试输出 ************************/
-    if (!checkOutput(writeMips(module), mipsFile)) return 1;
+    if (!checkOutput(writeMips(module, flows), mipsFile)) return 1;
     if (OUTPUT_LEXER && !checkOutput(OutputWriter::writeTokens("lexer.txt", tokens), "lexer.txt")) return 1;
     if (OUTPUT_PARSER && !checkOutput(OutputWriter::writeParser("parser.txt", *tree), "parser.txt")) return 1;
     if (OUTPUT_SYMBOL && !checkOutput(OutputWriter::writeSymbols("symbol.txt", semantic.getSymbols()), "symbol.txt")) return 1;
@@ -126,11 +127,12 @@ int runCompiler(bool enableOptimize, bool outputIR) {
 }
 
 int main(int argc, char* argv[]) {
-    bool enableOptimize = false;
+    bool enableOptimize = true; // 竞速平台无参数运行时使用优化版
     bool outputIR = false;
     for (int i = 1; i < argc; ++i) {
         const string_view option = argv[i];
         if (option == "--optimize") enableOptimize = true;
+        else if (option == "--no-optimize") enableOptimize = false;
         else if (option == "--dump-ir") outputIR = true;
         else {
             cerr << "未知的编译选项: " << option << '\n';

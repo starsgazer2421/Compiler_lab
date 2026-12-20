@@ -14,10 +14,21 @@ add_executable(Compiler
     Code/Frontend/Semantic/SymbolTable.cpp
     Code/Frontend/Semantic/SemanticAnalyzer.cpp
     Code/IR/Optimizer/IROptimizer.cpp
+    Code/IR/Optimizer/ControlFlowGraph.cpp
+    Code/IR/Optimizer/DataFlow.cpp
+    Code/IR/Optimizer/SSA.cpp
+    Code/IR/Optimizer/ValueNumbering.cpp
+    Code/IR/Optimizer/Loops.cpp
+    Code/IR/Optimizer/Memory.cpp
+    Code/IR/Optimizer/Dominance.cpp
+    Code/IR/Optimizer/Calls.cpp
     Code/IR/Generator/ConstEvaluator.cpp
     Code/IR/Generator/IRGenerator.cpp
     Code/IR/Writer/IRWriter.cpp
     Code/Backend/MIPS/FrameLayout.cpp
+    Code/Backend/MIPS/RegisterPool.cpp
+    Code/Backend/MIPS/RegisterAllocator.cpp
+    Code/Backend/MIPS/Arithmetic.cpp
     Code/Backend/MIPS/MipsGenerator.cpp
     Code/Output/OutputWriter.cpp
 )

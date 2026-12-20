@@ -40,7 +40,8 @@ std::string operandText(const Operand& operand, const std::unordered_map<int, st
 }
 
 void writeInstruction(std::ostream& out, const Quad& quad, const std::unordered_map<int, std::string>& names) { // 输出四元数
-    const auto a = operandText(quad.arg1, names);
+    auto a = operandText(quad.arg1, names);
+    if (quad.byteOffset) a += "[" + std::to_string(quad.byteOffset) + "B]";
     const auto b = operandText(quad.arg2, names);
     const auto r = operandText(quad.result, names);
     if (quad.op == Op::Label) {

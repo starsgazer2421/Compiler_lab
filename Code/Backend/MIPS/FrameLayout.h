@@ -9,15 +9,19 @@
 
 namespace mips {
 
+struct RegisterAllocator;
+
 class FrameLayout { // 在编译时算出一个函数的栈帧布局（栈空间大小、各个偏移位置的含义）
 public:
     static constexpr std::size_t registerArgumentCount = 4; // 规定前四个实参走 $a0~$a3
 
-    explicit FrameLayout(const ir::Function& function); // 构造函数
+    explicit FrameLayout(const ir::Function& function, const RegisterAllocator* allocation = nullptr); // 构造函数
 
+    const char* base() const { return saveFp ? "$fp" : "$sp"; } // 栈顶固定时直接作为寻址基址
     int size() const { return frameSize; } // 栈空间大小
-    int savedFpOffset() const { return frameSize - 8; } // 保存旧 $fp
-    int savedRaOffset() const { return frameSize - 4; } // 保存旧 $ra
+    int savedFpOffset() const { return frameSize - 4 * (1 + saveRa); } // 保存旧 $fp
+    int savedRaOffset() const { return frameSize - 4; } // 保存返回地址，仅在 saveRa 为真时使用
+    int savedRegisterOffset(int color) const { return frameSize - 4 * (1 + saveFp + saveRa + color); } // 保存使用的 $s 寄存器
     std::optional<int> localOffset(int symbolId) const; // 按符号 id 查询偏移量
     int tempOffset(int id) const { return temporaries.at(id); } // 按 IR 临时值编号查询临时槽的偏移
     
@@ -30,6 +34,8 @@ public:
 
 private:
     int frameSize; // 栈空间大小
+    bool saveFp; // 关闭优化时使用独立帧指针
+    bool saveRa; // 非叶函数必须保存返回地址
     std::unordered_map<int, int> locals; // 形参和局部对象（符号 id → 偏移量）
     std::unordered_map<int, int> temporaries; // 该函数的临时值（IR 临时值编号 → 偏移量）
 };

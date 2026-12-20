@@ -91,6 +91,7 @@ struct Quad { // 四元式
     Operand arg1{};
     Operand arg2{};
     Operand result{};
+    int byteOffset = 0; // 最终选指时，Load、Store 可直接携带相对基址的字节偏移
 };
 
 enum class Storage { // 对象的存储级别
